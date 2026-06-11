@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>HORNERO · Panadería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0e0c;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      min-height: 100dvh;
+      color: #f5f0e8;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    input, select { font-family: inherit; }
+
+    .modal-input {
+      background: #0f0e0c;
+      color: #f5f0e8;
+      border: 1px solid #3a3830;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .modal-input:focus { border-color: #f59e0b; }
+    .modal-input option { background: #1a1815; color: #f5f0e8; }
+
+    .day-btn {
+      background: #0f0e0c;
+      color: #f5f0e8;
+      border: 1px solid #2a2820;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .day-btn:hover { background: #2a2820; border-color: #f59e0b; color: #f59e0b; }
+
+    input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.6); }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #1a1815; }
+    ::-webkit-scrollbar-thumb { background: #3a3830; border-radius: 2px; }
+
+    /* ── Print ─────────────────────────────────────────── */
+    #print-root { display: none; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff !important; }
+      #app, #modal-root { display: none !important; }
+      #print-root {
+        display: block !important;
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        font-size: 13px;
+        color: #000;
+        padding: 0;
+      }
+      .pv-section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border-bottom: 2px solid #000;
+        padding-bottom: 4px;
+        margin-bottom: 12px;
+      }
+      .pv-batch {
+        margin-bottom: 18px;
+        page-break-inside: avoid;
+      }
+      .pv-batch-header {
+        background: #000 !important;
+        color: #fff !important;
+        padding: 8px 12px;
+        font-size: 15px;
+        font-weight: 700;
+        border-radius: 4px 4px 0 0;
+      }
+      .pv-ovens {
+        display: grid;
+        border: 2px solid #000;
+        border-top: none;
+      }
+      .pv-oven {
+        padding: 10px 12px;
+        vertical-align: top;
+      }
+      .pv-oven-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 4px;
+      }
+      .pv-tray-item {
+        border: 1px solid #bbb;
+        border-radius: 3px;
+        padding: 5px 7px;
+        margin-bottom: 5px;
+      }
+      .pv-tray-name { font-weight: 700; font-size: 12px; }
+      .pv-tray-client { font-size: 11px; color: #444; }
+      .pv-empty { font-size: 11px; color: #999; font-style: italic; }
+      .pv-despacho-card { margin-bottom: 18px; page-break-inside: avoid; }
+      .pv-despacho-header {
+        background: #000 !important;
+        color: #fff !important;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        border-radius: 4px 4px 0 0;
+      }
+      .pv-despacho-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 2px solid #000;
+        border-top: none;
+      }
+      .pv-despacho-table th {
+        padding: 6px 10px;
+        text-align: left;
+        background: #eee !important;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #000;
+      }
+      .pv-despacho-table td { padding: 7px 10px; border-bottom: 1px solid #ddd; }
+      .pv-despacho-table tr:last-child td { border-bottom: none; font-weight: 700; border-top: 2px solid #000; }
+      .pv-despacho-table .num { text-align: center; }
+      .pv-page-break { page-break-before: always; }
+      .pv-summary {
+        display: flex;
+        gap: 28px;
+        border: 2px solid #000;
+        border-radius: 4px;
+        padding: 10px 14px;
+        margin-bottom: 24px;
+      }
+      .pv-summary-val { font-size: 22px; font-weight: 700; }
+      .pv-summary-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #555; }
+      .pv-overflow {
+        border: 3px solid #000;
+        border-radius: 4px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-root"></div>
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const DAYS = ['Lunes - Viernes', 'Sábado', 'Domingo'];
+
+const DEFAULT_PRODUCTS = {
+  'baguette':         { id: 'baguette',         name: 'Baguette',         emoji: '🥖', perTray: 5, variants: ['Con Queso', 'Sin Queso'], color: '#f59e0b' },
+  'baguette-cebolla': { id: 'baguette-cebolla', name: 'Baguette Cebolla', emoji: '🧅', perTray: 5, variants: null,                       color: '#fb923c' },
+  'mano':             { id: 'mano',             name: 'Mano',             emoji: '✋', perTray: 5, variants: ['Con Queso', 'Sin Queso'], color: '#6366f1' },
+  'trillizo':         { id: 'trillizo',         name: 'Trillizo',         emoji: '👶', perTray: 3, variants: ['Con Queso', 'Sin Queso'], color: '#ec4899' },
+  'lagarto':          { id: 'lagarto',          name: 'Lagarto',          emoji: '🦎', perTray: 4, variants: null,                       color: '#10b981' },
+};
+
+const COLOR_PALETTE = ['#f59e0b','#fb923c','#6366f1','#ec4899','#10b981','#3b82f6','#8b5cf6','#ef4444','#14b8a6','#f97316','#a3e635','#e879f9'];
+
+let PRODUCTS = (function() {
+  try {
+    var s = localStorage.getItem('hornero_products');
+    if (s) { var p = JSON.parse(s); if (p && Object.keys(p).length) return p; }
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+})();
+
+let OVEN_CONFIG = (function() {
+  try {
+    var s = localStorage.getItem('hornero_ovens');
+    if (s) { var o = JSON.parse(s); if (o && Array.isArray(o.ovenList) && o.ovenList.length > 0) return o; }
+  } catch(e) {}
+  return { ovenList: [9, 9] };
+})();
+
+const BATCH_TIMES = [
+  { batch: 1, inTime: '03:40', outTime: '04:12' },
+  { batch: 2, inTime: '04:18', outTime: '04:50' },
+];
+
+const INITIAL_CLIENTS = [
+  { id: 'demo-1', name: 'Super Las Palmas',  type: 'cliente',  deliveryTime: '04:30', products: [
+    { id: 'dp-1', productId: 'baguette',         variant: 'Con Queso', quantity: 12 },
+    { id: 'dp-2', productId: 'trillizo',         variant: 'Sin Queso', quantity: 6  },
+  ]},
+  { id: 'demo-2', name: 'Mini Super Vargas', type: 'cliente',  deliveryTime: '04:50', products: [
+    { id: 'dp-3', productId: 'mano',             variant: 'Sin Queso', quantity: 10 },
+    { id: 'dp-4', productId: 'lagarto',          variant: null,        quantity: 8  },
+  ]},
+  { id: 'demo-3', name: 'Despacho Público',  type: 'despacho', deliveryTime: '05:00', products: [
+    { id: 'dp-5', productId: 'baguette-cebolla', variant: null,        quantity: 10 },
+    { id: 'dp-6', productId: 'baguette',         variant: 'Sin Queso', quantity: 6  },
+  ]},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+
+let S = {
+  screen: 'day-selector',
+  day: null,
+  clients: clone(INITIAL_CLIENTS),
+  schedule: null,
+  tab: 'hornero',
+  confirmDay: false,
+  ovenList: OVEN_CONFIG.ovenList.slice(),
+};
+
+let M = null; // modal state (null = closed)
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function calcTrays(productId, qty) {
+  const p = PRODUCTS[productId];
+  return (p && qty > 0) ? Math.ceil(qty / p.perTray) : 0;
+}
+function clientTrays(c) {
+  return c.products.reduce((s, p) => s + calcTrays(p.productId, p.quantity), 0);
+}
+function clientUnits(c) {
+  return c.products.reduce((s, p) => s + p.quantity, 0);
+}
+
+function buildSchedule(clients) {
+  const ovenList = S.ovenList;
+  const batchCap = totalOvenCap();
+  const allOrders = clients.slice().sort(function(a, b) {
+    if (!a.deliveryTime && !b.deliveryTime) return 0;
+    if (!a.deliveryTime) return 1;
+    if (!b.deliveryTime) return -1;
+    return a.deliveryTime.localeCompare(b.deliveryTime);
+  });
+
+  const items = [];
+  for (const c of allOrders) {
+    for (const p of c.products) {
+      const n = calcTrays(p.productId, p.quantity);
+      for (let i = 0; i < n; i++)
+        items.push({ clientId: c.id, clientName: c.name, clientType: c.type,
+          deliveryTime: c.deliveryTime, productId: p.productId, variant: p.variant });
+    }
+  }
+
+  const max = BATCH_TIMES.length * batchCap;
+  const overflow = items.slice(max);
+  const fitting  = items.slice(0, max);
+
+  const batches = [];
+  for (let b = 0; b < BATCH_TIMES.length; b++) {
+    const chunk = fitting.slice(b * batchCap, (b + 1) * batchCap);
+    if (!chunk.length && b > 0) break;
+    const ovens = [];
+    var offset = 0;
+    for (let o = 0; o < ovenList.length; o++) {
+      ovens.push(groupItems(chunk.slice(offset, offset + ovenList[o])));
+      offset += ovenList[o];
+    }
+    batches.push({
+      ...BATCH_TIMES[b],
+      ovens: ovens,
+      totalTrays: chunk.length,
+    });
+  }
+
+  const last = batches[batches.length - 1];
+  return {
+    batches,
+    overflow,
+    totalTrays: fitting.length,
+    readyTime: last ? last.outTime : null,
+    clientPriority: allOrders,
+  };
+}
+
+function groupItems(items) {
+  const groups = [];
+  for (const item of items) {
+    const key = item.productId + '__' + (item.variant || '') + '__' + item.clientId;
+    const g = groups.find(g => g.key === key);
+    if (g) g.trays++;
+    else groups.push(Object.assign({}, item, { key, trays: 1 }));
+  }
+  return groups;
+}
+
+function saveProducts() {
+  localStorage.setItem('hornero_products', JSON.stringify(PRODUCTS));
+}
+
+function saveOvenConfig() {
+  localStorage.setItem('hornero_ovens', JSON.stringify({ ovenList: S.ovenList }));
+}
+
+function totalOvenCap() {
+  return S.ovenList.reduce(function(s, c) { return s + c; }, 0);
+}
+
+function nextColor() {
+  var used = new Set(Object.values(PRODUCTS).map(function(p) { return p.color; }));
+  return COLOR_PALETTE.find(function(c) { return !used.has(c); }) ||
+         COLOR_PALETTE[Object.keys(PRODUCTS).length % COLOR_PALETTE.length];
+}
+
+// ── Shared HTML pieces ────────────────────────────────────────────────────────
+
+function statBox(label, value, color) {
+  return '<div style="display:flex;flex-direction:column;align-items:center;flex:1">' +
+    '<span style="font-size:18px;font-weight:700;color:' + color + '">' + value + '</span>' +
+    '<span style="font-size:10px;color:#6a6050;text-transform:uppercase;letter-spacing:1px">' + label + '</span>' +
+    '</div>';
+}
+
+function clientCardHTML(c, priority) {
+  const lines = c.products.map(function(p) {
+    const prod = PRODUCTS[p.productId];
+    const t = calcTrays(p.productId, p.quantity);
+    return '<div style="display:flex;align-items:center;justify-content:space-between">' +
+      '<span style="font-size:12px;color:#c0b8a8">' +
+        (prod ? prod.emoji + ' ' + prod.name : p.productId) +
+        (p.variant ? ' ' + p.variant : '') + ' · ' + p.quantity + ' uds' +
+      '</span>' +
+      '<span style="font-size:11px;color:#f59e0b;background:#2a2010;border-radius:4px;padding:1px 6px">' +
+        t + ' lata' + (t !== 1 ? 's' : '') +
+      '</span>' +
+    '</div>';
+  }).join('');
+
+  const totalT = clientTrays(c);
+  const totalU = clientUnits(c);
+
+  return '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:10px;padding:12px 14px">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0">' +
+        (priority ? '<span style="font-size:10px;font-weight:700;background:#f59e0b;color:#0f0e0c;border-radius:4px;padding:2px 6px;flex-shrink:0">#' + priority + '</span>' : '') +
+        '<span style="font-size:14px;font-weight:600;color:#f5f0e8">' + esc(c.name) + '</span>' +
+        (c.deliveryTime ? '<span style="font-size:12px;color:#f59e0b">⏰ ' + c.deliveryTime + '</span>' : '') +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-shrink:0;margin-left:8px">' +
+        '<button class="btn-edit" data-id="' + c.id + '" style="background:#2a2820;color:#9a9080;border:none;border-radius:4px;padding:4px 8px;font-size:13px">✏️</button>' +
+        '<button class="btn-del" data-id="' + c.id + '" style="background:#2a2820;color:#f87171;border:none;border-radius:4px;padding:4px 8px;font-size:14px;font-weight:700">×</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:4px">' + lines + '</div>' +
+    '<div style="border-top:1px solid #2a2820;margin-top:8px;padding-top:6px;display:flex;justify-content:flex-end">' +
+      '<span style="font-size:11px;color:#6a6050">' + totalU + ' unidades · <span style="color:#f59e0b">' + totalT + ' latas</span></span>' +
+    '</div>' +
+  '</div>';
+}
+
+// ── Screen: Day Selector ──────────────────────────────────────────────────────
+
+function renderDaySelector() {
+  const dayBtns = DAYS.map(function(d) {
+    return '<button class="day-btn" data-day="' + d + '"><span>' + d + '</span><span style="color:#4a4038;font-size:12px">→</span></button>';
+  }).join('');
+
+  return '<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">' +
+    '<div style="width:100%;max-width:360px">' +
+      '<div style="text-align:center;margin-bottom:40px">' +
+        '<div style="font-size:64px;line-height:1;margin-bottom:16px">🔥</div>' +
+        '<h1 style="color:#f59e0b;font-size:24px;font-weight:700;letter-spacing:4px;margin:0">HORNERO</h1>' +
+        '<p style="color:#6a6050;font-size:12px;margin-top:6px">Scheduling de Producción · Panadería</p>' +
+      '</div>' +
+      '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:12px;padding:20px">' +
+        '<p style="color:#9a9080;font-size:12px;margin-bottom:14px;text-transform:uppercase;letter-spacing:2px">¿Qué producción vas a planificar?</p>' +
+        '<div style="display:flex;flex-direction:column;gap:8px">' + dayBtns + '</div>' +
+      '</div>' +
+      '<p style="color:#3a3028;font-size:11px;text-align:center;margin-top:20px">Coronado, Costa Rica · 5:00 AM Deadline</p>' +
+      '<button id="btn-go-products" style="display:block;width:100%;margin-top:16px;padding:10px;background:transparent;color:#4a4038;border:1px solid #2a2820;border-radius:8px;font-size:12px;font-family:inherit">📦 Gestionar productos (' + Object.keys(PRODUCTS).length + ')</button>' +
+    '</div>' +
+  '</div>';
+}
+
+// ── Screen: Orders ────────────────────────────────────────────────────────────
+
+function renderOrders() {
+  const clientOrders = S.clients.filter(function(c) { return c.type === 'cliente'; })
+    .sort(function(a, b) { return a.deliveryTime.localeCompare(b.deliveryTime); });
+  const despachoOrders = S.clients.filter(function(c) { return c.type === 'despacho'; });
+  const totalTrays = S.clients.reduce(function(s, c) { return s + clientTrays(c); }, 0);
+  const maxCap = totalOvenCap() * BATCH_TIMES.length;
+  const trayColor = totalTrays > maxCap ? '#f87171' : totalTrays > maxCap / 2 ? '#fb923c' : '#f59e0b';
+
+  const clientSection = clientOrders.length
+    ? '<div style="margin-bottom:16px">' +
+        '<p style="font-size:11px;color:#6a6050;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px">🚚 Clientes (transportista)</p>' +
+        '<div style="display:flex;flex-direction:column;gap:8px">' +
+          clientOrders.map(function(c, i) { return clientCardHTML(c, i + 1); }).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
+  const despachoSection = despachoOrders.length
+    ? '<div style="margin-bottom:16px">' +
+        '<p style="font-size:11px;color:#6a6050;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px">🏪 Despacho público</p>' +
+        '<div style="display:flex;flex-direction:column;gap:8px">' +
+          despachoOrders.map(function(c) { return clientCardHTML(c, null); }).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
+  const emptyState = !S.clients.length
+    ? '<div style="text-align:center;padding:40px 0;color:#4a4038;font-size:13px">No hay pedidos aún.<br>Agrega un cliente para comenzar.</div>'
+    : '';
+
+  const generateBtn = S.clients.length
+    ? '<button id="btn-generate" style="padding:14px;background:#f59e0b;color:#0f0e0c;border:none;border-radius:8px;font-size:15px;font-weight:700;letter-spacing:1px;width:100%">🔥 GENERAR PLAN DE HORNOS</button>'
+    : '';
+
+  const confirmDialog = S.confirmDay
+    ? '<div id="confirm-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px">' +
+        '<div style="background:#1a1815;border:1px solid #3a3020;border-radius:12px;padding:24px;max-width:320px;width:100%">' +
+          '<p style="color:#f5f0e8;font-size:14px;margin-bottom:8px;font-weight:600">¿Cambiar de día?</p>' +
+          '<p style="color:#9a9080;font-size:12px;margin-bottom:20px">Se borrarán todos los pedidos actuales y volverás al selector de día.</p>' +
+          '<div style="display:flex;gap:10px">' +
+            '<button id="btn-cancel-day" style="flex:1;padding:10px;background:#0f0e0c;color:#9a9080;border:1px solid #2a2820;border-radius:6px;font-size:13px">Cancelar</button>' +
+            '<button id="btn-confirm-day" style="flex:1;padding:10px;background:#f87171;color:#0f0e0c;border:none;border-radius:6px;font-size:13px;font-weight:600">Sí, cambiar</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    : '';
+
+  return '<div style="min-height:100dvh;background:#0f0e0c">' +
+    '<div style="background:#1a1815;border-bottom:1px solid #2a2820;position:sticky;top:0;z-index:10">' +
+      '<div style="max-width:512px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">' +
+        '<div>' +
+          '<span style="color:#f59e0b;font-weight:700;font-size:16px">🔥 HORNERO</span>' +
+          '<span style="color:#6a6050;font-size:12px;margin-left:8px">' + S.day + '</span>' +
+        '</div>' +
+        '<button id="btn-change-day" style="background:#2a2820;color:#9a9080;border:1px solid #3a3830;border-radius:6px;padding:4px 10px;font-size:11px">Cambiar día</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="max-width:512px;margin:0 auto;padding:16px">' +
+      '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:8px;padding:10px 14px;display:flex;gap:16px;margin-bottom:16px">' +
+        statBox('Clientes', clientOrders.length, '#f59e0b') +
+        statBox('Despacho', despachoOrders.length, '#f59e0b') +
+        statBox('Total latas', totalTrays, trayColor) +
+        statBox('Máx', maxCap, '#4a4038') +
+      '</div>' +
+      clientSection +
+      despachoSection +
+      emptyState +
+      '<div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;padding-bottom:24px">' +
+        '<button id="btn-add-client" style="padding:12px;background:#1a1815;color:#f5f0e8;border:1px solid #3a3830;border-radius:8px;font-size:14px">+ Agregar cliente / despacho</button>' +
+        generateBtn +
+      '</div>' +
+    '</div>' +
+    confirmDialog +
+  '</div>';
+}
+
+// ── Print view ────────────────────────────────────────────────────────────────
+
+function renderPrintView() {
+  const sc = S.schedule;
+  const { batches, overflow, totalTrays, readyTime, clientPriority } = sc;
+  const sortByTime = function(a, b) {
+    if (!a.deliveryTime) return 1;
+    if (!b.deliveryTime) return -1;
+    return a.deliveryTime.localeCompare(b.deliveryTime);
+  };
+  const clientsForDespacho = S.clients.filter(function(c) { return c.type === 'cliente'; }).sort(sortByTime);
+  const mostradorForDespacho = S.clients.filter(function(c) { return c.type === 'despacho'; }).sort(sortByTime);
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('es-CR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const timeStr = now.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
+
+  // ── Priority
+  const priorityRows = clientPriority.map(function(c, i) {
+    var icon = c.type === 'cliente' ? '🚚' : '🏪';
+    return '<tr>' +
+      '<td style="padding:4px 8px;font-weight:700">#' + (i + 1) + '</td>' +
+      '<td style="padding:4px 8px">' + icon + ' ' + esc(c.name) + '</td>' +
+      '<td style="padding:4px 8px;font-weight:700">⏰ ' + (c.deliveryTime || '—') + '</td>' +
+    '</tr>';
+  }).join('');
+
+  // ── Batch cards
+  function ovenItems(items) {
+    if (!items.length) return '<div class="pv-empty">sin latas</div>';
+    return items.map(function(item) {
+      const prod = PRODUCTS[item.productId];
+      const label = (prod ? prod.name : item.productId) + (item.variant ? ' ' + item.variant : '');
+      const clientLine = item.clientType === 'cliente'
+        ? '🚚 ' + esc(item.clientName) + ' · ⏰ ' + item.deliveryTime
+        : '🏪 Despacho público';
+      return '<div class="pv-tray-item">' +
+        '<div class="pv-tray-name">' + item.trays + ' lata' + (item.trays !== 1 ? 's' : '') + ' — ' + label + '</div>' +
+        '<div class="pv-tray-client">' + clientLine + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  const batchCards = batches.map(function(b) {
+    return '<div class="pv-batch">' +
+      '<div class="pv-batch-header">TANDA ' + b.batch + ' &nbsp;&nbsp; 🕐 ' + b.inTime + ' → ' + b.outTime +
+        (b.batch > 1 ? ' &nbsp;&nbsp; (↑ subir temp 5-6 min antes)' : '') +
+      '</div>' +
+      '<div class="pv-ovens" style="grid-template-columns:repeat(' + S.ovenList.length + ',1fr)">' +
+        b.ovens.map(function(ov, i) {
+          var usedN = ov.reduce(function(s, it) { return s + it.trays; }, 0);
+          return '<div class="pv-oven"' + (i < S.ovenList.length - 1 ? ' style="border-right:2px solid #000"' : '') + '>' +
+            '<div class="pv-oven-title"><span>HORNO ' + (i + 1) + '</span><span>' + usedN + ' / ' + S.ovenList[i] + ' latas</span></div>' +
+            ovenItems(ov) +
+          '</div>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  // ── Despacho cards (shared builder)
+  function printDespachoCard(c, idx) {
+    const rows = c.products.map(function(p) {
+      const prod = PRODUCTS[p.productId];
+      const t = calcTrays(p.productId, p.quantity);
+      const label = (prod ? prod.name : p.productId) + (p.variant ? ' ' + p.variant : '');
+      return '<tr><td>' + label + '</td><td class="num">' + p.quantity + '</td><td class="num">' + t + '</td></tr>';
+    }).join('');
+    return '<div class="pv-despacho-card">' +
+      '<div class="pv-despacho-header">' +
+        '<span>#' + (idx + 1) + ' ' + esc(c.name) + '</span>' +
+        '<span>⏰ ' + (c.deliveryTime || '—') + '</span>' +
+      '</div>' +
+      '<table class="pv-despacho-table">' +
+        '<tr><th>Producto</th><th class="num">Unidades</th><th class="num">Latas</th></tr>' +
+        rows +
+        '<tr><td>TOTAL</td><td class="num">' + clientUnits(c) + '</td><td class="num">' + clientTrays(c) + '</td></tr>' +
+      '</table>' +
+    '</div>';
+  }
+  const entregasCards   = clientsForDespacho.map(printDespachoCard).join('');
+  const mostradorCards  = mostradorForDespacho.map(printDespachoCard).join('');
+
+  return '' +
+    // Header
+    '<div style="text-align:center;margin-bottom:20px;padding-bottom:14px;border-bottom:3px solid #000">' +
+      '<div style="font-size:30px;font-weight:700;letter-spacing:4px">🔥 HORNERO</div>' +
+      '<div style="font-size:18px;font-weight:700;margin-top:6px">' + S.day + '</div>' +
+      '<div style="font-size:11px;color:#555;margin-top:4px">Impreso: ' + dateStr + ' · ' + timeStr + '</div>' +
+    '</div>' +
+
+    // Overflow
+    (overflow.length
+      ? '<div class="pv-overflow">⚠️ ADVERTENCIA: ' + overflow.length + ' lata' + (overflow.length !== 1 ? 's' : '') + ' NO CABEN antes de las 5:00 AM — reorganizar pedidos.</div>'
+      : '') +
+
+    // Priority
+    (clientPriority.length
+      ? '<div style="margin-bottom:20px">' +
+          '<div class="pv-section-title">Orden de Prioridad de Entrega</div>' +
+          '<table style="width:100%;border-collapse:collapse">' + priorityRows + '</table>' +
+        '</div>'
+      : '') +
+
+    // Batches
+    '<div class="pv-section-title">Plan de Hornos</div>' +
+    batchCards +
+
+    // Summary
+    '<div class="pv-summary">' +
+      '<div><div class="pv-summary-val">' + batches.length + '</div><div class="pv-summary-lbl">Tandas</div></div>' +
+      '<div><div class="pv-summary-val">' + totalTrays + '</div><div class="pv-summary-lbl">Latas total</div></div>' +
+      '<div><div class="pv-summary-val">' + (readyTime || '—') + '</div><div class="pv-summary-lbl">Todo listo</div></div>' +
+    '</div>' +
+
+    // Despacho sheet (page 2)
+    ((clientsForDespacho.length || mostradorForDespacho.length)
+      ? '<div class="pv-page-break">' +
+          '<div style="text-align:center;margin-bottom:20px;padding-bottom:14px;border-bottom:3px solid #000">' +
+            '<div style="font-size:26px;font-weight:700">HOJA DE DESPACHO</div>' +
+            '<div style="font-size:16px;margin-top:4px">' + S.day + '</div>' +
+          '</div>' +
+          (clientsForDespacho.length
+            ? '<div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;border-bottom:2px solid #000;padding-bottom:4px">🚚 Entregas a domicilio</div>' +
+              entregasCards
+            : '') +
+          (mostradorForDespacho.length
+            ? '<div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;margin-top:' + (clientsForDespacho.length ? '20px' : '0') + ';border-bottom:2px solid #000;padding-bottom:4px">🏪 Despacho público (mostrador)</div>' +
+              mostradorCards
+            : '') +
+        '</div>'
+      : '');
+}
+
+// ── Screen: Plan ──────────────────────────────────────────────────────────────
+
+function renderPlan() {
+  const tabs = ['hornero', 'despacho'].map(function(tab) {
+    const active = S.tab === tab;
+    return '<button class="tab-btn" data-tab="' + tab + '" style="flex:1;padding:6px 16px;' +
+      'background:' + (active ? '#f59e0b' : '#2a2820') + ';' +
+      'color:' + (active ? '#0f0e0c' : '#9a9080') + ';' +
+      'border:none;border-radius:6px;font-size:13px;font-weight:' + (active ? 600 : 400) + '">' +
+      (tab === 'hornero' ? '🥖 Hornero' : '🚚 Despacho') +
+    '</button>';
+  }).join('');
+
+  return '<div style="min-height:100dvh;background:#0f0e0c">' +
+    '<div style="background:#1a1815;border-bottom:1px solid #2a2820;position:sticky;top:0;z-index:10">' +
+      '<div style="max-width:512px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<span style="font-size:18px">🔥</span>' +
+          '<span style="color:#f59e0b;font-weight:600;font-size:14px">HORNERO · ' + (S.day || '').toUpperCase() + '</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button id="btn-print" style="background:#2a2820;color:#f59e0b;border:1px solid #3a3830;border-radius:6px;padding:4px 12px;font-size:12px">🖨️ Imprimir</button>' +
+          '<button id="btn-back-orders" style="background:#2a2820;color:#f5f0e8;border:1px solid #3a3830;border-radius:6px;padding:4px 12px;font-size:12px">← Pedidos</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="max-width:512px;margin:0 auto;padding:0 16px 12px;display:flex;gap:8px">' + tabs + '</div>' +
+    '</div>' +
+    '<div style="max-width:512px;margin:0 auto;padding:16px">' +
+      (S.tab === 'hornero' ? renderHornero() : renderDespachoTab()) +
+    '</div>' +
+  '</div>';
+}
+
+function trayGroupHTML(item) {
+  const prod = PRODUCTS[item.productId];
+  const color = prod ? prod.color : '#f5f0e8';
+  return '<div style="background:#0f0e0c;border:1px solid ' + color + '30;border-left:3px solid ' + color + ';border-radius:6px;padding:6px 8px">' +
+    '<p style="font-size:12px;font-weight:600;color:' + color + ';margin:0 0 3px">' +
+      item.trays + ' lata' + (item.trays !== 1 ? 's' : '') + ' · ' +
+      (prod ? prod.emoji + ' ' + prod.name : item.productId) +
+      (item.variant ? ' ' + item.variant : '') +
+    '</p>' +
+    (item.clientType === 'cliente'
+      ? '<p style="font-size:11px;color:#9a9080;margin:0">🚚 ' + esc(item.clientName) + ' · ⏰ ' + item.deliveryTime + '</p>'
+      : '<p style="font-size:11px;color:#6a6050;margin:0">🏪 Despacho público</p>') +
+  '</div>';
+}
+
+function ovenColHTML(label, items, capacity) {
+  const used = items.reduce(function(s, i) { return s + i.trays; }, 0);
+  const free = capacity - used;
+  return '<div style="background:#1a1815;padding:10px 12px">' +
+    '<p style="font-size:10px;color:#6a6050;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;display:flex;justify-content:space-between">' +
+      '<span>' + label + '</span>' +
+      '<span style="color:' + (used === capacity ? '#34d399' : '#f59e0b') + '">' + used + '/' + capacity + '</span>' +
+    '</p>' +
+    '<div style="display:flex;flex-direction:column;gap:6px">' +
+      items.map(trayGroupHTML).join('') +
+      (free > 0
+        ? '<div style="font-size:11px;color:#3a3830;border:1px dashed #2a2820;border-radius:6px;padding:5px 8px;text-align:center">' +
+            free + ' espacio' + (free !== 1 ? 's' : '') + ' libre' + (free !== 1 ? 's' : '') +
+          '</div>'
+        : '') +
+    '</div>' +
+  '</div>';
+}
+
+function renderHornero() {
+  const sc = S.schedule;
+  const { batches, overflow, totalTrays, readyTime, clientPriority } = sc;
+
+  const prioritySection = clientPriority.length
+    ? '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:10px;padding:14px">' +
+        '<p style="font-size:11px;color:#6a6050;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px">Orden de prioridad</p>' +
+        '<div style="display:flex;flex-direction:column;gap:6px">' +
+          clientPriority.map(function(c, i) {
+            var icon = c.type === 'cliente' ? '🚚' : '🏪';
+            return '<div style="display:flex;align-items:center;gap:8px">' +
+              '<span style="font-size:11px;font-weight:700;background:#f59e0b;color:#0f0e0c;border-radius:4px;padding:2px 6px">#' + (i + 1) + '</span>' +
+              '<span style="font-size:11px">' + icon + '</span>' +
+              '<span style="font-size:13px;color:#f5f0e8">' + esc(c.name) + '</span>' +
+              '<span style="font-size:12px;color:#f59e0b;margin-left:auto">⏰ ' + (c.deliveryTime || '—') + '</span>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
+  const overflowSection = overflow.length
+    ? '<div style="background:#2a1010;border:2px solid #f87171;border-radius:10px;padding:14px">' +
+        '<p style="font-size:13px;color:#f87171;font-weight:700;margin-bottom:4px">⚠️ ADVERTENCIA: ' + overflow.length + ' lata' + (overflow.length !== 1 ? 's' : '') + ' no caben antes de las 5:00 AM</p>' +
+        '<p style="font-size:12px;color:#f87171;opacity:0.8">Máximo ' + (totalOvenCap() * BATCH_TIMES.length) + ' latas en ' + BATCH_TIMES.length + ' tandas. Se deben reorganizar los pedidos.</p>' +
+      '</div>'
+    : '';
+
+  const batchCards = batches.map(function(b) {
+    return '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:10px;overflow:hidden">' +
+      '<div style="background:#2a2018;border-bottom:1px solid #3a3020;padding:10px 14px;display:flex;align-items:center;gap:12px">' +
+        '<span style="font-size:13px;font-weight:700;background:#f59e0b;color:#0f0e0c;border-radius:6px;padding:3px 10px;letter-spacing:1px">TANDA ' + b.batch + '</span>' +
+        '<span style="font-size:13px;color:#f5f0e8">🕐 ' + b.inTime + ' → ' + b.outTime + '</span>' +
+        (b.batch > 1 ? '<span style="font-size:11px;color:#fb923c;margin-left:auto">↑ temp 5–6 min antes</span>' : '') +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(' + S.ovenList.length + ',1fr);gap:1px;background:#2a2820">' +
+        b.ovens.map(function(o, i) { return ovenColHTML('HORNO ' + (i + 1), o, S.ovenList[i]); }).join('') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  const summaryItems = [
+    { label: 'Tandas',    value: batches.length },
+    { label: 'Latas',     value: totalTrays },
+    { label: 'Todo listo',value: readyTime },
+  ].map(function(si) {
+    return '<div style="display:flex;flex-direction:column">' +
+      '<span style="font-size:20px;font-weight:700;color:#34d399">' + si.value + '</span>' +
+      '<span style="font-size:10px;color:#34d39980;text-transform:uppercase;letter-spacing:1px">' + si.label + '</span>' +
+    '</div>';
+  }).join('');
+
+  const summary = '<div style="background:#0f2010;border:1px solid #1a4020;border-radius:10px;padding:14px">' +
+    '<p style="font-size:11px;color:#34d399;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px">Resumen</p>' +
+    '<div style="display:flex;gap:20px">' + summaryItems + '</div>' +
+  '</div>';
+
+  return '<div style="display:flex;flex-direction:column;gap:16px">' +
+    prioritySection + overflowSection + batchCards + summary +
+  '</div>';
+}
+
+function despachoClientCard(c, idx) {
+  const rows = c.products.map(function(p) {
+    const prod = PRODUCTS[p.productId];
+    const t = calcTrays(p.productId, p.quantity);
+    const color = prod ? prod.color : '#f5f0e8';
+    return '<div style="background:#0f0e0c;border:1px solid ' + color + '25;border-left:3px solid ' + color + ';border-radius:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between">' +
+      '<div>' +
+        '<p style="font-size:13px;font-weight:600;color:' + color + ';margin:0 0 2px">' +
+          (prod ? prod.emoji + ' ' + prod.name : p.productId) + (p.variant ? ' ' + p.variant : '') +
+        '</p>' +
+        '<p style="font-size:12px;color:#9a9080;margin:0">' + p.quantity + ' unidades</p>' +
+      '</div>' +
+      '<div style="text-align:right">' +
+        '<p style="font-size:18px;font-weight:700;color:#f59e0b;margin:0 0 1px">' + t + '</p>' +
+        '<p style="font-size:10px;color:#6a6050;margin:0">lata' + (t !== 1 ? 's' : '') + '</p>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  return '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:10px;overflow:hidden">' +
+    '<div style="background:#2a2018;border-bottom:1px solid #3a3020;padding:10px 14px;display:flex;align-items:center;justify-content:space-between">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span style="font-size:11px;font-weight:700;background:#f59e0b;color:#0f0e0c;border-radius:4px;padding:2px 6px">#' + (idx + 1) + '</span>' +
+        '<span style="font-size:14px;font-weight:600;color:#f5f0e8">' + esc(c.name) + '</span>' +
+      '</div>' +
+      '<span style="font-size:13px;color:#f59e0b">⏰ ' + (c.deliveryTime || '—') + '</span>' +
+    '</div>' +
+    '<div style="padding:12px 14px">' +
+      '<div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div>' +
+      '<div style="border-top:1px solid #2a2820;margin-top:10px;padding-top:8px;display:flex;justify-content:space-between;align-items:center">' +
+        '<span style="font-size:12px;color:#6a6050">Total: ' + clientUnits(c) + ' unidades</span>' +
+        '<span style="font-size:13px;font-weight:700;color:#f59e0b;background:#2a2010;border-radius:6px;padding:3px 10px">' + clientTrays(c) + ' latas</span>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function sectionHeader(icon, title, count) {
+  return '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:8px">' +
+    '<span style="font-size:16px">' + icon + '</span>' +
+    '<p style="font-size:11px;color:#6a6050;text-transform:uppercase;letter-spacing:2px;margin:0">' +
+      title + ' · ' + count +
+    '</p>' +
+  '</div>';
+}
+
+function renderDespachoTab() {
+  const entregas = S.clients
+    .filter(function(c) { return c.type === 'cliente'; })
+    .sort(function(a, b) {
+      if (!a.deliveryTime) return 1;
+      if (!b.deliveryTime) return -1;
+      return a.deliveryTime.localeCompare(b.deliveryTime);
+    });
+
+  const mostrador = S.clients
+    .filter(function(c) { return c.type === 'despacho'; })
+    .sort(function(a, b) {
+      if (!a.deliveryTime) return 1;
+      if (!b.deliveryTime) return -1;
+      return a.deliveryTime.localeCompare(b.deliveryTime);
+    });
+
+  if (!entregas.length && !mostrador.length) {
+    return '<div style="text-align:center;padding:40px 0;color:#4a4038;font-size:13px">No hay pedidos.</div>';
+  }
+
+  var html = '<div style="display:flex;flex-direction:column;gap:12px">';
+
+  if (entregas.length) {
+    html += sectionHeader('🚚', 'Entregas a domicilio', entregas.length + ' cliente' + (entregas.length !== 1 ? 's' : ''));
+    html += entregas.map(function(c, i) { return despachoClientCard(c, i); }).join('');
+  }
+
+  if (mostrador.length) {
+    if (entregas.length) {
+      html += '<div style="height:1px;background:#2a2820;margin:4px 0"></div>';
+    }
+    html += sectionHeader('🏪', 'Despacho público', mostrador.length + ' pedido' + (mostrador.length !== 1 ? 's' : ''));
+    html += mostrador.map(function(c, i) { return despachoClientCard(c, i); }).join('');
+  }
+
+  html += '</div>';
+  return html;
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+
+function openModal(editingClient) {
+  if (editingClient) {
+    M = {
+      editingId: editingClient.id,
+      name: editingClient.name,
+      type: editingClient.type,
+      deliveryTime: editingClient.deliveryTime || '04:30',
+      products: editingClient.products.map(function(p) {
+        return Object.assign({}, p, { quantity: String(p.quantity) });
+      }),
+    };
+  } else {
+    M = {
+      editingId: null,
+      name: '',
+      type: 'cliente',
+      deliveryTime: '04:30',
+      products: [{ id: uid(), productId: 'baguette', variant: 'Con Queso', quantity: '' }],
+    };
+  }
+  mountModal();
+}
+
+function closeModal() {
+  M = null;
+  var root = document.getElementById('modal-root');
+  if (root) root.remove();
+}
+
+function readModalDOM() {
+  if (!M) return;
+  var nameEl = document.getElementById('m-name');
+  var timeEl = document.getElementById('m-time');
+  if (nameEl) M.name = nameEl.value;
+  if (timeEl) M.deliveryTime = timeEl.value;
+  M.products = M.products.map(function(p) {
+    var prodSel = document.getElementById('m-prod-' + p.id);
+    var varSel  = document.getElementById('m-var-'  + p.id);
+    var qtyIn   = document.getElementById('m-qty-'  + p.id);
+    return Object.assign({}, p, {
+      productId: prodSel ? prodSel.value : p.productId,
+      variant:   varSel  ? varSel.value  : p.variant,
+      quantity:  qtyIn   ? qtyIn.value   : p.quantity,
+    });
+  });
+}
+
+function mountModal() {
+  var root = document.getElementById('modal-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'modal-root';
+    document.body.appendChild(root);
+  }
+  root.innerHTML = renderModalHTML();
+  attachModalEvents();
+}
+
+function renderModalHTML() {
+  var isEdit = !!M.editingId;
+
+  var productRows = M.products.map(function(p, idx) {
+    var prod = PRODUCTS[p.productId];
+    var qty = Number(p.quantity);
+    var trays = qty > 0 ? calcTrays(p.productId, qty) : 0;
+
+    var productOptions = Object.values(PRODUCTS).map(function(pr) {
+      return '<option value="' + pr.id + '"' + (pr.id === p.productId ? ' selected' : '') + '>' + pr.emoji + ' ' + pr.name + '</option>';
+    }).join('');
+
+    var variantSelect = (prod && prod.variants)
+      ? '<div style="margin-bottom:8px"><select id="m-var-' + p.id + '" class="modal-input" style="width:100%">' +
+          prod.variants.map(function(v) {
+            return '<option value="' + v + '"' + (v === (p.variant || prod.variants[0]) ? ' selected' : '') + '>' + v + '</option>';
+          }).join('') +
+        '</select></div>'
+      : '';
+
+    var rmBtn = M.products.length > 1
+      ? '<button class="m-rm-prod" data-idx="' + idx + '" style="background:#2a1815;color:#f87171;border:1px solid #3a2820;border-radius:6px;padding:0 12px;font-size:14px;flex-shrink:0">×</button>'
+      : '';
+
+    return '<div data-pid="' + p.id + '" style="background:#0f0e0c;border:1px solid #2a2820;border-radius:8px;padding:12px">' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+        '<select id="m-prod-' + p.id + '" class="m-prod-sel modal-input" data-pid="' + p.id + '" style="flex:2">' + productOptions + '</select>' +
+        rmBtn +
+      '</div>' +
+      variantSelect +
+      '<div style="display:flex;gap:8px;align-items:center">' +
+        '<input id="m-qty-' + p.id + '" class="m-qty modal-input" data-pid="' + p.id + '" type="number" min="1" placeholder="Cantidad" value="' + esc(p.quantity) + '" style="flex:1">' +
+        '<span id="m-tray-' + p.id + '" style="font-size:12px;color:#f59e0b;background:#2a2010;border:1px solid #4a3820;border-radius:6px;padding:6px 10px;white-space:nowrap;visibility:' + (trays > 0 ? 'visible' : 'hidden') + '">' + trays + ' lata' + (trays !== 1 ? 's' : '') + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var typeCliente  = M.type === 'cliente';
+  var typeDespacho = M.type === 'despacho';
+
+  return '<div id="modal-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:50;display:flex;align-items:flex-end;justify-content:center">' +
+    '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:16px 16px 0 0;width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;padding:20px">' +
+      '<div style="width:40px;height:4px;background:#3a3830;border-radius:2px;margin:0 auto 16px"></div>' +
+      '<h2 style="color:#f59e0b;font-size:16px;font-weight:600;margin:0 0 20px">' + (isEdit ? '✏️ Editar cliente' : '+ Nuevo pedido') + '</h2>' +
+
+      '<div style="margin-bottom:14px">' +
+        '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:4px">Nombre</label>' +
+        '<input id="m-name" class="modal-input" placeholder="Ej: Super Las Palmas" value="' + esc(M.name) + '" style="width:100%">' +
+      '</div>' +
+
+      '<div style="margin-bottom:14px">' +
+        '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:4px">Tipo</label>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="m-type-btn" data-type="cliente" style="flex:1;padding:8px;' +
+            'background:' + (typeCliente ? '#f59e0b' : '#0f0e0c') + ';' +
+            'color:' + (typeCliente ? '#0f0e0c' : '#9a9080') + ';' +
+            'border:1px solid ' + (typeCliente ? '#f59e0b' : '#3a3830') + ';' +
+            'border-radius:6px;font-size:13px;font-weight:' + (typeCliente ? 600 : 400) + '">🚚 Cliente</button>' +
+          '<button class="m-type-btn" data-type="despacho" style="flex:1;padding:8px;' +
+            'background:' + (typeDespacho ? '#f59e0b' : '#0f0e0c') + ';' +
+            'color:' + (typeDespacho ? '#0f0e0c' : '#9a9080') + ';' +
+            'border:1px solid ' + (typeDespacho ? '#f59e0b' : '#3a3830') + ';' +
+            'border-radius:6px;font-size:13px;font-weight:' + (typeDespacho ? 600 : 400) + '">🏪 Despacho</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="margin-bottom:14px">' +
+        '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:4px">Hora de entrega</label>' +
+        '<input id="m-time" type="time" class="modal-input" value="' + M.deliveryTime + '" style="width:100%">' +
+      '</div>' +
+
+      '<div style="margin-bottom:16px">' +
+        '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:10px">Productos</label>' +
+        '<div style="display:flex;flex-direction:column;gap:10px">' + productRows + '</div>' +
+        '<button id="m-add-prod" style="width:100%;margin-top:8px;background:transparent;color:#f59e0b;border:1px dashed #3a3020;border-radius:6px;padding:10px;font-size:13px">+ Agregar producto</button>' +
+      '</div>' +
+
+      '<div style="display:flex;gap:10px">' +
+        '<button id="m-cancel" style="flex:1;padding:12px;background:#0f0e0c;color:#9a9080;border:1px solid #2a2820;border-radius:8px;font-size:14px">Cancelar</button>' +
+        '<button id="m-save" style="flex:2;padding:12px;background:#f59e0b;color:#0f0e0c;border:none;border-radius:8px;font-size:14px;font-weight:600">Guardar pedido</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function attachModalEvents() {
+  var backdrop = document.getElementById('modal-backdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', function(e) {
+      if (e.target === e.currentTarget) closeModal();
+    });
+  }
+
+  var cancel = document.getElementById('m-cancel');
+  if (cancel) cancel.addEventListener('click', closeModal);
+
+  var save = document.getElementById('m-save');
+  if (save) {
+    save.addEventListener('click', function() {
+      readModalDOM();
+      if (!M.name.trim()) {
+        var ni = document.getElementById('m-name');
+        if (ni) ni.focus();
+        return;
+      }
+      var validProducts = M.products
+        .filter(function(p) { return p.quantity && Number(p.quantity) > 0; })
+        .map(function(p) { return Object.assign({}, p, { quantity: Number(p.quantity) }); });
+      if (!validProducts.length) return;
+
+      var client = {
+        id: M.editingId || uid(),
+        name: M.name.trim(),
+        type: M.type,
+        deliveryTime: M.deliveryTime || null,
+        products: validProducts,
+      };
+
+      if (M.editingId) {
+        S.clients = S.clients.map(function(c) { return c.id === client.id ? client : c; });
+      } else {
+        S.clients = S.clients.concat([client]);
+      }
+
+      closeModal();
+      render();
+    });
+  }
+
+  document.querySelectorAll('.m-type-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      readModalDOM();
+      M.type = btn.dataset.type;
+      mountModal();
+    });
+  });
+
+  var addProd = document.getElementById('m-add-prod');
+  if (addProd) {
+    addProd.addEventListener('click', function() {
+      readModalDOM();
+      M.products.push({ id: uid(), productId: 'baguette', variant: 'Con Queso', quantity: '' });
+      mountModal();
+    });
+  }
+
+  document.querySelectorAll('.m-rm-prod').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      readModalDOM();
+      M.products.splice(parseInt(btn.dataset.idx, 10), 1);
+      mountModal();
+    });
+  });
+
+  document.querySelectorAll('.m-prod-sel').forEach(function(sel) {
+    sel.addEventListener('change', function() {
+      readModalDOM();
+      var pid = sel.dataset.pid;
+      var prod = PRODUCTS[sel.value];
+      M.products = M.products.map(function(p) {
+        if (p.id !== pid) return p;
+        return Object.assign({}, p, {
+          productId: sel.value,
+          variant: (prod && prod.variants) ? prod.variants[0] : null,
+        });
+      });
+      mountModal();
+    });
+  });
+
+  // Live tray count — no re-render needed
+  document.querySelectorAll('.m-qty').forEach(function(input) {
+    input.addEventListener('input', function() {
+      var pid = input.dataset.pid;
+      var p = M.products.find(function(p) { return p.id === pid; });
+      if (!p) return;
+      var trays = calcTrays(p.productId, Number(input.value));
+      var el = document.getElementById('m-tray-' + pid);
+      if (el) {
+        el.textContent = trays + ' lata' + (trays !== 1 ? 's' : '');
+        el.style.visibility = trays > 0 ? 'visible' : 'hidden';
+      }
+    });
+  });
+}
+
+// ── Screen: Products ─────────────────────────────────────────────────────────
+
+function renderProductsScreen() {
+  var list = Object.values(PRODUCTS);
+
+  var items = list.length
+    ? list.map(function(p) {
+        return '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px">' +
+          '<span style="font-size:30px;line-height:1;flex-shrink:0">' + (p.emoji || '📦') + '</span>' +
+          '<div style="flex:1;min-width:0">' +
+            '<div style="font-size:14px;font-weight:600;color:#f5f0e8">' + esc(p.name) + '</div>' +
+            '<div style="font-size:12px;color:#6a6050;margin-top:3px">' +
+              '<span style="color:#f59e0b;font-weight:700">' + p.perTray + '</span> unidades por lata' +
+              (p.variants ? ' &nbsp;·&nbsp; <span style="color:#9a9080">Con / Sin Queso</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0">' +
+            '<button class="prod-edit-btn" data-id="' + p.id + '" style="background:#2a2820;color:#9a9080;border:none;border-radius:4px;padding:5px 9px;font-size:13px">✏️</button>' +
+            '<button class="prod-del-btn" data-id="' + p.id + '" style="background:#2a2820;color:#f87171;border:none;border-radius:4px;padding:5px 9px;font-size:14px;font-weight:700">×</button>' +
+          '</div>' +
+        '</div>';
+      }).join('')
+    : '<div style="text-align:center;padding:40px 0;color:#4a4038;font-size:13px">No hay productos.<br>Agrega uno para empezar.</div>';
+
+  return '<div style="min-height:100dvh;background:#0f0e0c">' +
+    '<div style="background:#1a1815;border-bottom:1px solid #2a2820;position:sticky;top:0;z-index:10">' +
+      '<div style="max-width:512px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<span style="font-size:16px">📦</span>' +
+          '<span style="color:#f59e0b;font-weight:700;font-size:16px">PRODUCTOS</span>' +
+        '</div>' +
+        '<button id="btn-back-products" style="background:#2a2820;color:#f5f0e8;border:1px solid #3a3830;border-radius:6px;padding:4px 12px;font-size:12px">← Volver</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="max-width:512px;margin:0 auto;padding:16px">' +
+      '<div style="display:flex;flex-direction:column;gap:8px">' + items + '</div>' +
+      '<button id="btn-add-product" style="width:100%;margin-top:16px;padding:12px;background:#1a1815;color:#f5f0e8;border:1px solid #3a3830;border-radius:8px;font-size:14px">+ Agregar producto</button>' +
+      (JSON.stringify(PRODUCTS) !== JSON.stringify(DEFAULT_PRODUCTS)
+        ? '<button id="btn-reset-products" style="width:100%;margin-top:8px;padding:10px;background:transparent;color:#6a6050;border:1px dashed #2a2820;border-radius:8px;font-size:12px">Restablecer productos por defecto</button>'
+        : '') +
+      '<p style="font-size:11px;color:#3a3028;text-align:center;margin-top:14px">Los cambios se guardan automáticamente en este dispositivo</p>' +
+    '</div>' +
+  '</div>';
+}
+
+// ── Product modal ─────────────────────────────────────────────────────────────
+
+var PM = null;
+
+function openProductModal(existing) {
+  PM = existing
+    ? { editingId: existing.id, name: existing.name, emoji: existing.emoji || '📦', perTray: String(existing.perTray), hasVariants: !!(existing.variants) }
+    : { editingId: null, name: '', emoji: '📦', perTray: '', hasVariants: false };
+  mountProductModal();
+}
+
+function closeProductModal() {
+  PM = null;
+  var r = document.getElementById('product-modal-root');
+  if (r) r.remove();
+}
+
+function mountProductModal() {
+  var r = document.getElementById('product-modal-root');
+  if (!r) { r = document.createElement('div'); r.id = 'product-modal-root'; document.body.appendChild(r); }
+  r.innerHTML = renderProductModal();
+  attachProductModalEvents();
+}
+
+function renderProductModal() {
+  var isEdit = !!PM.editingId;
+  var hv = PM.hasVariants;
+  return '<div id="pm-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:50;display:flex;align-items:flex-end;justify-content:center">' +
+    '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:16px 16px 0 0;width:100%;max-width:480px;max-height:80dvh;overflow-y:auto;padding:20px">' +
+      '<div style="width:40px;height:4px;background:#3a3830;border-radius:2px;margin:0 auto 16px"></div>' +
+      '<h2 style="color:#f59e0b;font-size:16px;font-weight:600;margin:0 0 20px">' + (isEdit ? '✏️ Editar producto' : '+ Nuevo producto') + '</h2>' +
+
+      '<div style="display:flex;gap:8px;margin-bottom:14px">' +
+        '<div style="flex:0 0 72px">' +
+          '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:4px">Emoji</label>' +
+          '<input id="pm-emoji" class="modal-input" placeholder="📦" value="' + esc(PM.emoji) + '" style="width:100%;text-align:center;font-size:22px;padding:6px 4px">' +
+        '</div>' +
+        '<div style="flex:1">' +
+          '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:4px">Nombre del producto</label>' +
+          '<input id="pm-name" class="modal-input" placeholder="Ej: Baguette Promo" value="' + esc(PM.name) + '" style="width:100%">' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="margin-bottom:14px">' +
+        '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:4px">Unidades por lata</label>' +
+        '<input id="pm-per-tray" type="number" min="1" max="99" class="modal-input" placeholder="Ej: 5" value="' + esc(PM.perTray) + '" style="width:100%;font-size:18px;font-weight:700">' +
+        '<p style="color:#4a4038;font-size:11px;margin-top:4px">¿Cuántas unidades del producto caben en una lata?</p>' +
+      '</div>' +
+
+      '<div style="margin-bottom:20px">' +
+        '<label style="color:#9a9080;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:8px">Variantes</label>' +
+        '<button id="pm-variants-toggle" style="width:100%;padding:10px;background:' + (hv ? '#f59e0b' : '#0f0e0c') + ';color:' + (hv ? '#0f0e0c' : '#9a9080') + ';border:1px solid ' + (hv ? '#f59e0b' : '#3a3830') + ';border-radius:6px;font-size:13px;font-weight:' + (hv ? 600 : 400) + '">' +
+          (hv ? '✓ Con variantes (Con Queso / Sin Queso)' : 'Sin variantes') +
+        '</button>' +
+      '</div>' +
+
+      '<div style="display:flex;gap:10px">' +
+        '<button id="pm-cancel" style="flex:1;padding:12px;background:#0f0e0c;color:#9a9080;border:1px solid #2a2820;border-radius:8px;font-size:14px">Cancelar</button>' +
+        '<button id="pm-save" style="flex:2;padding:12px;background:#f59e0b;color:#0f0e0c;border:none;border-radius:8px;font-size:14px;font-weight:600">Guardar</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function readProductModalDOM() {
+  if (!PM) return;
+  var n = document.getElementById('pm-name');
+  var e = document.getElementById('pm-emoji');
+  var p = document.getElementById('pm-per-tray');
+  if (n) PM.name = n.value;
+  if (e) PM.emoji = e.value;
+  if (p) PM.perTray = p.value;
+}
+
+function attachProductModalEvents() {
+  var backdrop = document.getElementById('pm-backdrop');
+  if (backdrop) backdrop.addEventListener('click', function(e) { if (e.target === e.currentTarget) closeProductModal(); });
+
+  var cancel = document.getElementById('pm-cancel');
+  if (cancel) cancel.addEventListener('click', closeProductModal);
+
+  var toggle = document.getElementById('pm-variants-toggle');
+  if (toggle) toggle.addEventListener('click', function() {
+    readProductModalDOM();
+    PM.hasVariants = !PM.hasVariants;
+    mountProductModal();
+  });
+
+  var save = document.getElementById('pm-save');
+  if (save) save.addEventListener('click', function() {
+    readProductModalDOM();
+    var name = PM.name.trim();
+    var emoji = PM.emoji.trim() || '📦';
+    var perTray = parseInt(PM.perTray, 10);
+    if (!name) { var ni = document.getElementById('pm-name'); if (ni) ni.focus(); return; }
+    if (!perTray || perTray < 1) { var pi = document.getElementById('pm-per-tray'); if (pi) pi.focus(); return; }
+
+    var id = PM.editingId;
+    if (!id) {
+      id = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || uid();
+      if (PRODUCTS[id]) id = id + '-' + uid();
+    }
+
+    var existingColor = PM.editingId && PRODUCTS[PM.editingId] ? PRODUCTS[PM.editingId].color : null;
+    PRODUCTS[id] = {
+      id: id,
+      name: name,
+      emoji: emoji,
+      perTray: perTray,
+      variants: PM.hasVariants ? ['Con Queso', 'Sin Queso'] : null,
+      color: existingColor || nextColor(),
+    };
+
+    saveProducts();
+    closeProductModal();
+    render();
+  });
+}
+
+// ── Oven config modal ─────────────────────────────────────────────────────────
+
+var OC = null;
+
+function openOvenConfig() {
+  OC = { ovenList: S.ovenList.slice() };
+  mountOvenConfig();
+}
+
+function closeOvenConfig() {
+  OC = null;
+  var r = document.getElementById('oven-config-root');
+  if (r) r.remove();
+}
+
+function readOvenConfigDOM() {
+  if (!OC) return;
+  OC.ovenList = OC.ovenList.map(function(_, i) {
+    var el = document.getElementById('oc-oven-' + i);
+    return el ? Math.max(1, parseInt(el.value, 10) || 1) : OC.ovenList[i];
+  });
+}
+
+function mountOvenConfig() {
+  var r = document.getElementById('oven-config-root');
+  if (!r) { r = document.createElement('div'); r.id = 'oven-config-root'; document.body.appendChild(r); }
+  r.innerHTML = renderOvenConfig();
+  attachOvenConfigEvents();
+}
+
+function renderOvenConfig() {
+  var nb = BATCH_TIMES.length;
+  var cap = OC.ovenList.reduce(function(s, c) { return s + c; }, 0) * nb;
+
+  var ovenRows = OC.ovenList.map(function(trays, i) {
+    return '<div style="display:flex;align-items:center;gap:10px;background:#0f0e0c;border:1px solid #2a2820;border-radius:8px;padding:10px 12px">' +
+      '<span style="font-size:11px;font-weight:700;color:#6a6050;text-transform:uppercase;letter-spacing:1px;min-width:60px">Horno ' + (i + 1) + '</span>' +
+      '<input id="oc-oven-' + i + '" type="number" min="1" max="30" class="modal-input oc-oven-input" value="' + trays + '" style="flex:1;font-size:24px;font-weight:700;text-align:center;padding:8px">' +
+      '<span style="font-size:12px;color:#6a6050;min-width:36px">latas</span>' +
+      (OC.ovenList.length > 1
+        ? '<button class="oc-rm-oven" data-idx="' + i + '" style="background:#2a1815;color:#f87171;border:1px solid #3a2820;border-radius:6px;padding:4px 10px;font-size:16px;font-weight:700;flex-shrink:0">×</button>'
+        : '') +
+    '</div>';
+  }).join('');
+
+  return '<div id="oc-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:50;display:flex;align-items:flex-end;justify-content:center">' +
+    '<div style="background:#1a1815;border:1px solid #2a2820;border-radius:16px 16px 0 0;width:100%;max-width:480px;max-height:85dvh;overflow-y:auto;padding:20px">' +
+      '<div style="width:40px;height:4px;background:#3a3830;border-radius:2px;margin:0 auto 16px"></div>' +
+      '<h2 style="color:#f59e0b;font-size:16px;font-weight:600;margin:0 0 4px">🔥 Capacidad de producción</h2>' +
+      '<p style="color:#6a6050;font-size:12px;margin:0 0 16px">¿Cuántas latas caben en cada horno hoy?</p>' +
+
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">' + ovenRows + '</div>' +
+
+      '<button id="oc-add-oven" style="width:100%;margin-bottom:16px;padding:9px;background:transparent;color:#f59e0b;border:1px dashed #3a3020;border-radius:6px;font-size:13px;font-family:inherit">+ Agregar horno</button>' +
+
+      '<div style="background:#0f2010;border:1px solid #1a4020;border-radius:8px;padding:12px 14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between">' +
+        '<div>' +
+          '<div style="font-size:11px;color:#34d399;text-transform:uppercase;letter-spacing:2px;margin-bottom:2px">Capacidad total · ' + nb + ' tandas</div>' +
+          '<div style="font-size:12px;color:#6a9080" id="oc-formula">' +
+            OC.ovenList.map(function(c) { return c + ' latas'; }).join(' + ') + ' × ' + nb + ' tandas' +
+          '</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:36px;font-weight:700;color:#34d399;line-height:1"><span id="oc-cap">' + cap + '</span></div>' +
+          '<div style="font-size:11px;color:#34d39980">latas</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="display:flex;gap:10px">' +
+        '<button id="oc-cancel" style="flex:1;padding:12px;background:#0f0e0c;color:#9a9080;border:1px solid #2a2820;border-radius:8px;font-size:14px">Cancelar</button>' +
+        '<button id="oc-confirm" style="flex:2;padding:12px;background:#f59e0b;color:#0f0e0c;border:none;border-radius:8px;font-size:14px;font-weight:600">🔥 Calcular plan</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function attachOvenConfigEvents() {
+  var backdrop = document.getElementById('oc-backdrop');
+  if (backdrop) backdrop.addEventListener('click', function(e) { if (e.target === e.currentTarget) closeOvenConfig(); });
+
+  var cancelBtn = document.getElementById('oc-cancel');
+  if (cancelBtn) cancelBtn.addEventListener('click', closeOvenConfig);
+
+  var addOven = document.getElementById('oc-add-oven');
+  if (addOven) addOven.addEventListener('click', function() {
+    readOvenConfigDOM();
+    OC.ovenList.push(9);
+    mountOvenConfig();
+  });
+
+  document.querySelectorAll('.oc-rm-oven').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      readOvenConfigDOM();
+      OC.ovenList.splice(parseInt(btn.dataset.idx, 10), 1);
+      mountOvenConfig();
+    });
+  });
+
+  function updatePreview() {
+    var nb = BATCH_TIMES.length;
+    var total = 0;
+    var parts = [];
+    document.querySelectorAll('.oc-oven-input').forEach(function(el) {
+      var v = Math.max(1, parseInt(el.value, 10) || 1);
+      total += v;
+      parts.push(v + ' latas');
+    });
+    var formulaEl = document.getElementById('oc-formula');
+    var capEl = document.getElementById('oc-cap');
+    if (formulaEl) formulaEl.textContent = parts.join(' + ') + ' × ' + nb + ' tandas';
+    if (capEl) capEl.textContent = total * nb;
+  }
+
+  document.querySelectorAll('.oc-oven-input').forEach(function(el) {
+    el.addEventListener('input', updatePreview);
+  });
+
+  var confirmBtn = document.getElementById('oc-confirm');
+  if (confirmBtn) confirmBtn.addEventListener('click', function() {
+    readOvenConfigDOM();
+    S.ovenList = OC.ovenList.slice();
+    saveOvenConfig();
+    closeOvenConfig();
+    S.schedule = buildSchedule(S.clients);
+    S.tab = 'hornero';
+    S.screen = 'plan';
+    render();
+  });
+}
+
+// ── Main render ───────────────────────────────────────────────────────────────
+
+function render() {
+  var app = document.getElementById('app');
+
+  if (S.screen === 'day-selector') {
+    app.innerHTML = renderDaySelector();
+    document.querySelectorAll('.day-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        S.day = btn.dataset.day;
+        S.screen = 'orders';
+        render();
+      });
+    });
+    var goProducts = document.getElementById('btn-go-products');
+    if (goProducts) goProducts.addEventListener('click', function() { S.screen = 'products'; render(); });
+  }
+
+  else if (S.screen === 'products') {
+    app.innerHTML = renderProductsScreen();
+
+    var backProd = document.getElementById('btn-back-products');
+    if (backProd) backProd.addEventListener('click', function() { S.screen = 'day-selector'; render(); });
+
+    var addProd = document.getElementById('btn-add-product');
+    if (addProd) addProd.addEventListener('click', function() { openProductModal(null); });
+
+    var resetProd = document.getElementById('btn-reset-products');
+    if (resetProd) resetProd.addEventListener('click', function() {
+      if (!confirm('¿Restaurar los productos por defecto? Se perderán los productos personalizados.')) return;
+      PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      saveProducts();
+      render();
+    });
+
+    document.querySelectorAll('.prod-edit-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var p = PRODUCTS[btn.dataset.id];
+        if (p) openProductModal(p);
+      });
+    });
+
+    document.querySelectorAll('.prod-del-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var p = PRODUCTS[btn.dataset.id];
+        if (!p) return;
+        if (!confirm('¿Eliminar "' + p.name + '"?')) return;
+        delete PRODUCTS[btn.dataset.id];
+        saveProducts();
+        render();
+      });
+    });
+  }
+
+  else if (S.screen === 'orders') {
+    app.innerHTML = renderOrders();
+
+    var chDay = document.getElementById('btn-change-day');
+    if (chDay) chDay.addEventListener('click', function() { S.confirmDay = true; render(); });
+
+    var cancelDay = document.getElementById('btn-cancel-day');
+    if (cancelDay) cancelDay.addEventListener('click', function() { S.confirmDay = false; render(); });
+
+    var confirmDay = document.getElementById('btn-confirm-day');
+    if (confirmDay) confirmDay.addEventListener('click', function() {
+      S.confirmDay = false;
+      S.day = null;
+      S.clients = clone(INITIAL_CLIENTS);
+      S.schedule = null;
+      S.screen = 'day-selector';
+      render();
+    });
+
+    var addClient = document.getElementById('btn-add-client');
+    if (addClient) addClient.addEventListener('click', function() { openModal(null); });
+
+    var generate = document.getElementById('btn-generate');
+    if (generate) generate.addEventListener('click', function() { openOvenConfig(); });
+
+    document.querySelectorAll('.btn-edit').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var c = S.clients.find(function(c) { return c.id === btn.dataset.id; });
+        if (c) openModal(c);
+      });
+    });
+
+    document.querySelectorAll('.btn-del').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        S.clients = S.clients.filter(function(c) { return c.id !== btn.dataset.id; });
+        render();
+      });
+    });
+  }
+
+  else if (S.screen === 'plan') {
+    app.innerHTML = renderPlan();
+    var printRoot = document.getElementById('print-root');
+    if (printRoot) printRoot.innerHTML = renderPrintView();
+
+    var back = document.getElementById('btn-back-orders');
+    if (back) back.addEventListener('click', function() {
+      var pr = document.getElementById('print-root');
+      if (pr) pr.innerHTML = '';
+      S.screen = 'orders';
+      render();
+    });
+
+    var print = document.getElementById('btn-print');
+    if (print) print.addEventListener('click', function() { window.print(); });
+
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { S.tab = btn.dataset.tab; render(); });
+    });
+  }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
